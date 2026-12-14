@@ -1,3 +1,9 @@
+> **AI 활용 고지 · AI Disclosure**
+>
+> 이 프로젝트는 개발자가 게임의 콘셉트와 방향을 정하고, OpenAI Codex를 활용해 게임 코드와 도트 그래픽을 구현하고 밸런스를 조정했습니다. 문서 작성에도 Codex를 사용했습니다.
+>
+> The developer set the game's concept and creative direction and used OpenAI Codex to implement the gameplay and pixel art, tune the game balance, and write the documentation.
+
 # 각의 탑 · Dream of Circle
 
 각이 많을수록 신분이 높은 탑에서, 각이 하나도 없는 원은 가장 낮은 곳에서 태어났다. 그런데 위층으로 올라갈수록 왕의 초상화에서 모서리가 사라진다. 탑 꼭대기의 왕은 어떤 모습일까?
@@ -6,7 +12,17 @@
 
 ![4층 정육각형 수장이 여섯 면의 보호막 안에서 전방위 탄막을 발사하는 모습](docs/images/shield.png)
 
-[조작법](#조작법) · [Unity에서 실행하기](#unity에서-실행하기) · [아이템 30종](docs/guide.md#아이템-목록) · [보스 공략](docs/guide.md#층별-보스-패턴)
+[Windows 다운로드](#windows-다운로드) · [조작법](#조작법) · [Unity에서 실행하기](#unity에서-실행하기) · [아이템 30종](docs/guide.md#아이템-목록) · [보스 공략](docs/guide.md#층별-보스-패턴)
+
+## Windows 다운로드
+
+Windows 64비트에서는 Unity를 설치하지 않고도 플레이할 수 있습니다.
+
+1. [GitHub Releases](https://github.com/Bluedips/DreamOfCircle/releases)의 **Assets**에서 `DreamOfCircle.zip`을 내려받습니다. GitHub가 자동으로 제공하는 `Source code (zip)`은 개발용 소스입니다.
+2. ZIP 파일 전체를 한 폴더에 압축 해제합니다. `DreamOfCircle_Data` 폴더와 DLL 파일은 실행 파일과 함께 두세요.
+3. `DreamOfCircle.exe`를 실행하고 타이틀 화면에서 **Enter**를 누릅니다.
+
+**Windows download** · On 64-bit Windows, download `DreamOfCircle.zip` under **Assets** on [GitHub Releases](https://github.com/Bluedips/DreamOfCircle/releases). Extract the entire archive and run `DreamOfCircle.exe`. Press **Enter** to start. No Unity installation is required.
 
 ## 한 번의 등반
 
