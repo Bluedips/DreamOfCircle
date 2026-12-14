@@ -9,7 +9,7 @@ public partial class CircleTower
         Columns, Rows, Cross,
         Star, Seeds, Spiral,
         Wheel, Reverse, Gate,
-        EraseX, EraseY, EraseCross, Crown
+        EraseX, EraseY, EraseCross, Crown, Oblivion
     }
 
     static readonly Move[][] rotations = {
@@ -17,14 +17,14 @@ public partial class CircleTower
         new[]{Move.Columns,Move.Cross,Move.Rows},
         new[]{Move.Star,Move.Seeds,Move.Spiral},
         new[]{Move.Wheel,Move.Gate,Move.Reverse},
-        new[]{Move.EraseX,Move.Crown,Move.EraseY,Move.EraseCross}
+        new[]{Move.EraseX,Move.Crown,Move.EraseY,Move.EraseCross,Move.Oblivion}
     };
     static readonly string[] moveNames = {
         "직선 돌진","부채꼴 사격","삼각 연사",
         "수직 장벽","수평 장벽","십자 교차",
         "별꽃","오각 포위","별의 소용돌이",
         "회전 바퀴","역회전","육각 관문",
-        "세로 말소","가로 말소","십자 말소","왕관 탄막"
+        "세로 말소","가로 말소","십자 말소","왕관 탄막","존재 말소"
     };
 
     sealed class Pattern {
@@ -38,6 +38,9 @@ public partial class CircleTower
     static bool Erases(Move move)=>move==Move.EraseX||move==Move.EraseY||move==Move.EraseCross;
     static bool VerticalBand(Move move)=>move==Move.EraseX||move==Move.EraseCross;
     static bool HorizontalBand(Move move)=>move==Move.EraseY||move==Move.EraseCross;
+    static int OblivionRadius(Pattern p)=>p.hard?48:40;
+    static bool InsideOblivion(Pattern p,V position)=>
+        V.Distance(position,p.target)<OblivionRadius(p);
 
     void BossStep(Enemy e,float dt,V next){
         var p=e.pattern;
@@ -57,7 +60,8 @@ public partial class CircleTower
         }
         var sequence=rotations[floor];
         Move upcoming=sequence[p.turn%sequence.Length];
-        float warning=Erases(upcoming)?spec.eraseDelay:spec.warningTime;
+        float warning=upcoming==Move.Oblivion?spec.oblivionDelay:
+            Erases(upcoming)?spec.eraseDelay:spec.warningTime;
         if(!p.warning&&e.timer<=warning){
             p.move=upcoming;
             p.hard=e.hp*2<=e.max;
@@ -72,7 +76,7 @@ public partial class CircleTower
             if(Abs(dir.y)>.001f)distance=Min(distance,((dir.y>0?178:51)-e.p.y)/dir.y);
             p.end=e.p+dir*distance;
             e.timer=warning;
-            Sound(Erases(p.move)?1:3);
+            Sound(p.move==Move.Oblivion?4:Erases(p.move)?1:3);
         }
         if(!p.warning||e.timer>0)return;
         p.warning=false;
@@ -82,6 +86,12 @@ public partial class CircleTower
         if(p.move==Move.Charge){
             p.dash=.32f;
             if(p.hard)Radial(e,e.p,3,p.angle+PI);
+            return;
+        }
+        if(p.move==Move.Oblivion){
+            if(InsideOblivion(p,player))Hurt(spec.oblivionDamage);
+            p.flash=.2f;
+            Sound(4);
             return;
         }
         if(Erases(p.move)){
@@ -186,7 +196,24 @@ public partial class CircleTower
         Pattern p=e.pattern;
         if(!p.warning&&p.flash<=0)return;
         int c=p.flash>0?white:Sin(time*24)>0?red:goldColor;
-        if(Erases(p.move)){
+        if(p.move==Move.Oblivion){
+            int radius=OblivionRadius(p);
+            int x=RoundToInt(p.target.x),y=RoundToInt(p.target.y);
+            for(int dy=-radius;dy<=radius;dy++){
+                if(y+dy<34||y+dy>195)continue;
+                int span=FloorToInt(Sqrt(radius*radius-dy*dy));
+                int left=Max(20,x-span),right=Min(380,x+span);
+                Box(left,y+dy,right-left+1,1,p.flash>0?white:dy%4==0?0x80204b:0x431933);
+                if(x-span>=20)Box(x-span,y+dy,2,1,c);
+                if(x+span<=380)Box(x+span-1,y+dy,2,1,c);
+            }
+            if(p.warning){
+                float countdown=radius*Clamp01(e.timer/e.spec.oblivionDelay);
+                Ring(p.target,countdown,violet);
+                Box(x-5,y,11,1,white);
+                Box(x,y-5,1,11,white);
+            }
+        }else if(Erases(p.move)){
             int x=(int)p.target.x,y=(int)p.target.y;
             int fill=p.flash>0?white:0x63283f;
             if(VerticalBand(p.move)){

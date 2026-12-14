@@ -37,6 +37,8 @@ public sealed class MonsterSpec : ScriptableObject
     [Header("말소왕 전용")]
     [Min(.1f)] public float eraseDelay;
     [Min(0)] public int eraseDamage;
+    [Min(.1f)] public float oblivionDelay=1.2f;
+    [Min(0)] public int oblivionDamage=2;
 
     public int Health(int levels)=>Mathf.Max(1,health+healthGrowth*levels);
     public float Speed(int levels)=>Mathf.Max(0,moveSpeed+moveGrowth*levels);

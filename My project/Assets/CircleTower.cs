@@ -678,6 +678,8 @@ public partial class CircleTower : MonoBehaviour
             var boss=enemies[0];
             string phase=boss.hp*2<=boss.max?"2단계":"1단계";
             string attack=boss.pattern.warning?"  ·  "+moveNames[(int)boss.pattern.move]:"";
+            if(boss.pattern.warning&&boss.pattern.move==Move.Oblivion)
+                attack+=$"  (피해 {boss.spec.oblivionDamage})";
             Label(289,215,phase+attack+(buff>0?$"    강화 {CeilToInt(buff)}초":""),8,boss.pattern.warning?goldColor:cyan);
         }else Label(289,215,mode==Mode.Explore?"가까이서 E  ·  교환 / 구매 / 이동":buff>0?$"강화 잉크   {CeilToInt(buff)}초":"좌클릭 공격   우클릭 회피   R 재장전   ESC 아이템",7,cyan);
         if(mode==Mode.Explore){

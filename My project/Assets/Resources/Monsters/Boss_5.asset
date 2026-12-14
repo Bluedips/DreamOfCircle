@@ -36,3 +36,5 @@ MonoBehaviour:
   warningTime: 0.5
   enragedInterval: 0.88
   patternSpeed: 1.05
+  oblivionDelay: 1.2
+  oblivionDamage: 2
