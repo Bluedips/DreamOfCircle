@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237c41cbdac24bb5b04224a413550e41, type: 3}
+  m_Name: Boss_3
+  m_EditorClassIdentifier:
+  displayName: 정오각형 수장
+  health: 360
+  moveSpeed: 23
+  contactDamage: 1
+  goldReward: 3
+  bombDamageTaken: 20
+  swaySpeed: 0
+  firstDelay: 1.2
+  firstDelayVariation: 1.4
+  fireInterval: 1.31
+  intervalVariation: 0
+  projectileDamage: 1
+  projectileSpeed: 115.2
+  ringCount: 10
+  ringSpeed: 84
+  healthGrowth: 0
+  moveGrowth: 0
+  intervalGrowth: 0
+  projectileGrowth: 0
+  eraseDelay: 0.86
+  eraseDamage: 1
+  warningTime: 0.6
+  enragedInterval: 0.88
+  patternSpeed: 1.05
