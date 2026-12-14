@@ -36,3 +36,5 @@ MonoBehaviour:
   warningTime: 0.48
   enragedInterval: 0.88
   patternSpeed: 1.05
+  shieldFaceHealth: 18
+  shieldVolleyInterval: 0.44

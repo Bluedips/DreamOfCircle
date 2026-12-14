@@ -34,6 +34,10 @@ public sealed class MonsterSpec : ScriptableObject
     [Min(.15f)] public float warningTime=.6f;
     [Range(.5f,1f)] public float enragedInterval=.88f;
 
+    [Header("정육각형 수장 전용")]
+    [Min(1)] public int shieldFaceHealth=18;
+    [Min(.1f)] public float shieldVolleyInterval=.44f;
+
     [Header("말소왕 전용")]
     [Min(.1f)] public float eraseDelay;
     [Min(0)] public int eraseDamage;

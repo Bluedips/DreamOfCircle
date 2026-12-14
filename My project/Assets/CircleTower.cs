@@ -13,6 +13,8 @@ public partial class CircleTower : MonoBehaviour
     class Enemy {
         public MonsterSpec spec;
         public Pattern pattern;
+        public HexShield shield;
+        public bool Protected=>shield!=null&&shield.Active;
         public int levels;
         public V p;
         public int sides,hp,max;
@@ -234,8 +236,11 @@ public partial class CircleTower : MonoBehaviour
             if(k.digit3Key.wasPressedThisFrame&&boost>0){boost--;buff=items.Has(Passive.Flask)?16:8;Sound(5);}
             if(k.digit2Key.wasPressedThisFrame&&bombs>0){
                 bombs--; blast=player; explosion=.32f; Sound(4);
-                foreach(var e in enemies)if(V.Distance(e.p,player)<85)
-                    e.hp-=e.spec.bombDamageTaken*(items.Has(Passive.Blast)?2:1);
+                foreach(var e in enemies){
+                    int damage=e.spec.bombDamageTaken*(items.Has(Passive.Blast)?2:1);
+                    if(e.Protected)BombShield(e,damage);
+                    else if(V.Distance(e.p,player)<85)DamageBody(e,damage);
+                }
                 shots.RemoveAll(s=>s.damage==0);
             }
             if(m.leftButton.isPressed&&fire<=0&&dodge<=0&&Equipped.Use())Attack();
@@ -279,7 +284,7 @@ public partial class CircleTower : MonoBehaviour
         V target=V.zero;
         foreach(var e in enemies){
             if(e==s.pierced||e.hp<=0)continue;
-            V delta=e.p-s.p;
+            V delta=(e.Protected?ShieldAim(e,s.p):e.p)-s.p;
             if(delta.sqrMagnitude>=best||V.Dot(delta,s.v)<=0)continue;
             best=delta.sqrMagnitude;
             target=delta;
@@ -299,7 +304,7 @@ public partial class CircleTower : MonoBehaviour
         if(e.hp==e.max&&items.Has(Passive.First))damage*=2;
         if(e.hp*4<=e.max&&items.Has(Passive.Finish))damage*=2;
         if(items.Has(Passive.Frost))e.chill=1;
-        e.hp-=damage;e.flash=.08f;Burst(s.p,goldColor,5);
+        DamageBody(e,damage);e.flash=.08f;Burst(s.p,goldColor,5);
         if(!items.Has(Passive.Chain))return;
         Enemy target=null;
         float nearest=75;
@@ -309,12 +314,13 @@ public partial class CircleTower : MonoBehaviour
             if(distance<nearest){nearest=distance;target=other;}
         }
         if(target==null)return;
-        target.hp-=2;target.flash=.08f;
+        DamageBody(target,2);target.flash=.08f;
         for(int i=1;i<=6;i++)Burst(V.Lerp(e.p,target.p,i/6f),cyan,1);
     }
     void Battle(float dt){
         for(int i=shots.Count-1;i>=0;i--){
             Shot s=shots[i];
+            V previous=s.p;
             if(s.damage>0&&items.Has(Passive.Magnet))Guide(s,dt);
             s.p+=s.v*dt;s.life-=dt;
             V bounded=Limit(s.p,0);
@@ -327,6 +333,10 @@ public partial class CircleTower : MonoBehaviour
             if(gone){shots.RemoveAt(i);continue;}
             if(s.damage>0){
                 foreach(var e in enemies){
+                    if(e.Protected){
+                        if(InterceptShield(e,s,previous)){gone=true;break;}
+                        continue;
+                    }
                     if(e==s.pierced||e.hp<=0||V.Distance(e.p,s.p)>(e.boss?19:9)+(s.type==1?6:0)+(items.Has(Passive.Broad)?4:0))continue;
                     Hit(e,s);
                     if(s.pierced==null&&items.Has(Passive.Needle)){s.pierced=e;continue;}
@@ -358,6 +368,11 @@ public partial class CircleTower : MonoBehaviour
             float step=e.chill>0?dt*.5f:dt;
             V next=e.p+v*step;
             if(e.boss){
+                if(e.Protected){
+                    ShieldStep(e,patternDt);
+                    if(e.shield.Ready&&V.Distance(player,e.p)<22)Hurt(e.spec.contactDamage);
+                    continue;
+                }
                 BossStep(e,patternDt,next);
                 if(V.Distance(player,e.p)<22)Hurt(e.spec.contactDamage);
                 continue;
@@ -574,7 +589,10 @@ public partial class CircleTower : MonoBehaviour
         }
         DrawRooms();
         if(bossRoom&&enemies.Count>0)DrawPattern(enemies[0]);
-        foreach(var e in enemies)Monster(e);
+        foreach(var e in enemies){
+            Monster(e);
+            if(e.Protected)DrawHexShield(e);
+        }
         foreach(var s in shots){
             if(s.damage==0){Disc((int)s.p.x,(int)s.p.y,3,red);Disc((int)s.p.x,(int)s.p.y,1,white);}
             else if(items.Has(Passive.Broad))Disc((int)s.p.x,(int)s.p.y,s.type==1?8:5,goldColor);
@@ -614,7 +632,7 @@ public partial class CircleTower : MonoBehaviour
             }
         }
         if(bossRoom&&enemies.Count>0){
-            Enemy e=enemies[0];Box(133,18,134,3,edge);Box(133,18,134*e.hp/e.max,3,red);
+            Enemy e=enemies[0];Box(133,18,134,3,edge);Box(133,18,134*e.hp/e.max,3,e.Protected?cyan:red);
         }
         for(int i=0;i<3;i++){
             int x=22+i*58;
@@ -668,7 +686,9 @@ public partial class CircleTower : MonoBehaviour
             return;
         }
         if(bossRoom&&enemies.Count>0){
-            var e=enemies[0];Label(200,9,e.spec.displayName+$"   {e.hp} / {e.max}",8,red);
+            var e=enemies[0];
+            string status=e.Protected?$"무적   보호막 {e.shield.Left}/6":$"{e.hp} / {e.max}";
+            Label(200,9,e.spec.displayName+"   "+status,8,e.Protected?cyan:red);
         }else Label(200,11,$"{floor+1}층   {floors[floor]}",8,goldColor);
         string ammo=Equipped.Reloading?"재장전":$"{Equipped.Left}/{Equipped.Capacity}";
         Label(332,10,$"돈 {gold}   공격력 {Damage}   {weapons[weapon]} {ammo}",8,cyan);
@@ -678,6 +698,7 @@ public partial class CircleTower : MonoBehaviour
             var boss=enemies[0];
             string phase=boss.hp*2<=boss.max?"2단계":"1단계";
             string attack=boss.pattern.warning?"  ·  "+moveNames[(int)boss.pattern.move]:"";
+            if(boss.Protected)attack=boss.shield.Ready?"  ·  보호막을 모두 파괴하세요":"  ·  육각 보호막 전개";
             if(boss.pattern.warning&&boss.pattern.move==Move.Oblivion)
                 attack+=$"  (피해 {boss.spec.oblivionDamage})";
             Label(289,215,phase+attack+(buff>0?$"    강화 {CeilToInt(buff)}초":""),8,boss.pattern.warning?goldColor:cyan);
