@@ -90,3 +90,9 @@ Windows 64비트에서는 Unity를 설치하지 않고도 플레이할 수 있�
 | 플레이어와 몬스터 밸런스 | [TowerBalance.cs](My%20project/Assets/TowerBalance.cs) · [몬스터별 설정](My%20project/Assets/Resources/Monsters) |
 
 세부 수치와 Inspector 설정은 [플레이 가이드와 개발 참고 자료](docs/guide.md)에 정리했습니다.
+
+## 엔진 및 서드파티 고지 · Third-party notices
+
+이 게임은 Unity 6000.6.12f1로 제작했습니다. Unity 런타임에는 [Unity 소프트웨어 약관](https://unity.com/legal/editor-terms-of-service/software)이 적용됩니다. Unity 패키지, Mono, Newtonsoft.Json, Microsoft 런타임 등의 고지는 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)에서 확인할 수 있습니다. Windows 배포 ZIP에도 실행 파일과 같은 위치에 고지문을 포함합니다.
+
+The Windows release includes [third-party notices](THIRD_PARTY_NOTICES.txt) alongside the executable. Each license applies to its respective component.

@@ -5,5 +5,6 @@ public static class TowerBuild {
     public static void Windows(){
         var result=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/SampleScene.unity"},"Build/DreamOfCircle.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(result.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");
+        System.IO.File.Copy("../THIRD_PARTY_NOTICES.txt","Build/THIRD_PARTY_NOTICES.txt",true);
     }
 }
